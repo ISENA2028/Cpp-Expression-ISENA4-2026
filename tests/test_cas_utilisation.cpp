@@ -57,42 +57,39 @@ static string polonaise(Expression &e)
 
 int main()
 {
-    // Cas 1 à 3 : création
+    // Cas 1 à 3 : création (avec new : chaque opérateur possède ses opérandes)
     Constante c1(2);
-    Constante c2(3);
-    Addition add1(&c1, &c2);
-    Constante c3(5);
-    Multiplication mul1(&add1, &c3);
+    Addition *add1 = new Addition(new Constante(2), new Constante(3));
+    Multiplication *mul1 = new Multiplication(add1, new Constante(5));
 
     // Cas 4 à 6 : affichage notation classique
     verifierTexte(classique(c1), "2", "Cas 4 : afficher 2");
-    verifierTexte(classique(add1), "(2 + 3)", "Cas 5 : afficher 2+3");
-    verifierTexte(classique(mul1), "((2 + 3) * 5)", "Cas 6 : afficher (2+3)*5");
+    verifierTexte(classique(*add1), "(2 + 3)", "Cas 5 : afficher 2+3");
+    verifierTexte(classique(*mul1), "((2 + 3) * 5)", "Cas 6 : afficher (2+3)*5");
 
     // Cas 7 à 9 : calcul
     verifierValeur(c1.calculer(), 2, "Cas 7 : calculer 2");
-    verifierValeur(add1.calculer(), 5, "Cas 8 : calculer 2+3");
-    verifierValeur(mul1.calculer(), 25, "Cas 9 : calculer (2+3)*5");
+    verifierValeur(add1->calculer(), 5, "Cas 8 : calculer 2+3");
+    verifierValeur(mul1->calculer(), 25, "Cas 9 : calculer (2+3)*5");
 
     // Notation polonaise inversée
     verifierTexte(polonaise(c1), "2", "NPI : 2");
-    verifierTexte(polonaise(add1), "2 3 +", "NPI : 2+3");
-    verifierTexte(polonaise(mul1), "2 3 + 5 *", "NPI : (2+3)*5");
+    verifierTexte(polonaise(*add1), "2 3 +", "NPI : 2+3");
+    verifierTexte(polonaise(*mul1), "2 3 + 5 *", "NPI : (2+3)*5");
+
+    delete mul1; // détruit aussi add1 et les constantes
 
     // Exemple du sujet : (5/2 + 4) * (-3 - 20)
-    Constante cinq(5), deux(2), quatre(4), moinsTrois(-3), vingt(20);
-    Division div(&cinq, &deux);
-    Addition add(&div, &quatre);
-    Soustraction sous(&moinsTrois, &vingt);
-    Multiplication sujet(&add, &sous);
+    Multiplication sujet(
+        new Addition(new Division(new Constante(5), new Constante(2)), new Constante(4)),
+        new Soustraction(new Constante(-3), new Constante(20)));
 
     verifierTexte(classique(sujet), "(((5 / 2) + 4) * (-3 - 20))", "Sujet : notation classique");
     verifierTexte(polonaise(sujet), "5 2 / 4 + -3 20 - *", "Sujet : notation polonaise inversée");
     verifierValeur(sujet.calculer(), -149.5f, "Sujet : valeur");
 
     // Division par zéro
-    Constante zero(0);
-    Division divZero(&cinq, &zero);
+    Division divZero(new Constante(5), new Constante(0));
     bool exceptionLevee = false;
     try {
         divZero.calculer();

@@ -1,46 +1,56 @@
+// Application Qt en console : demonstration des classes Expression et du Singleton.
+
+#include <QCoreApplication>
+
 #include <iostream>
 
 using namespace std;
 
-#include "../include/operateurs/Addition.h"
 #include "../include/Constante.h"
+#include "../include/ExpressionManager.h" // Singleton : acces a l'expression courante
+#include "../include/operateurs/Addition.h"
 #include "../include/operateurs/Division.h"
 #include "../include/operateurs/Multiplication.h"
 #include "../include/operateurs/Soustraction.h"
-#include "../include/ExpressionManager.h" // Importation du Singleton
 
-int main(void)
+int main(int argc, char *argv[])
 {
-    // Accès au Singleton pour marquer le début du programme
-    ExpressionManager::getInstance().afficherStatistiques();
+    QCoreApplication app(argc, argv);
 
-    Constante c1(20.0);
+    // Les expressions se creent avec new : chaque operateur possede ses operandes
+    // Cas d'utilisation : creation de 34 * (20 + 30)
+    Expression *expression = new Multiplication(
+        new Constante(34),
+        new Addition(new Constante(20), new Constante(30)));
 
-    // Cas d'utilisation : création
-    c1.afficherNotationClassique(cout);
+    // L'expression est confiee au Singleton : tous les groupes y accedent par lui
+    ExpressionManager &manager = ExpressionManager::getInstance();
+    manager.setExpression(expression);
+
+    // N'importe ou dans le programme, on recupere la meme expression
+    Expression *courante = ExpressionManager::getInstance().getExpression();
+
+    cout << "Notation classique          : ";
+    courante->afficherNotationClassique(cout);
     cout << endl;
 
-    Constante c2(30.0);
-    Addition add1(&c1, &c2);
-    add1.afficherNotationClassique();
-    cout << endl;
-    add1.afficherNotationPolonaiseInversee();
+    cout << "Notation polonaise inversee : ";
+    courante->afficherNotationPolonaiseInversee(cout);
     cout << endl;
 
-    Constante c3(34.0);
-    Multiplication m1(&c3, &add1);
-    m1.afficherNotationClassique(cout);
-    cout << endl;
-    m1.afficherNotationPolonaiseInversee(cout);
-    cout << endl;
+    cout << "Valeur                      : " << manager.calculer() << endl;
 
-    // Calcul de l'expression
-    double resultat = m1.calculer();
-    cout << resultat << endl;
+    // Exemple du sujet : (5/2 + 4) * (-3 - 20). L'ancienne expression est detruite.
+    manager.setExpression(new Multiplication(
+        new Addition(new Division(new Constante(5), new Constante(2)), new Constante(4)),
+        new Soustraction(new Constante(-3), new Constante(20))));
 
-    // Utilisation du Singleton pour enregistrer le calcul effectué
-    ExpressionManager::getInstance().incrementerCompteur();
-    ExpressionManager::getInstance().afficherStatistiques();
+    cout << endl << "Exemple du sujet            : ";
+    manager.getExpression()->afficherNotationClassique(cout);
+    cout << " = " << manager.calculer() << endl;
 
+    manager.afficherStatistiques();
+
+    // Pas d'app.exec() : programme console qui se termine apres la demonstration
     return 0;
 }
