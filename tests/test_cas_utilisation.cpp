@@ -12,6 +12,7 @@
 #include "../include/operateurs/Division.h"
 #include "../include/operateurs/Multiplication.h"
 #include "../include/operateurs/Soustraction.h"
+#include "../include/ExpressionManager.h"
 
 using namespace std;
 
@@ -99,6 +100,23 @@ int main()
         exceptionLevee = true;
     }
     verifier(exceptionLevee, "Division par zéro lève une exception");
+
+    // Singleton ExpressionManager
+    ExpressionManager &managerA = ExpressionManager::getInstance();
+    ExpressionManager &managerB = ExpressionManager::getInstance();
+    verifier(&managerA == &managerB, "Singleton : getInstance() renvoie toujours le meme objet");
+
+    // afficherStatistiques() ecrit sur cout : on capture la sortie pour la verifier
+    ostringstream capture;
+    streambuf *ancienBuffer = cout.rdbuf(capture.rdbuf());
+    managerA.afficherStatistiques();
+    managerA.incrementerCompteur();
+    managerB.afficherStatistiques();
+    cout.rdbuf(ancienBuffer);
+    verifier(capture.str() ==
+             "[Singleton] Evaluated expressions count: 0\n"
+             "[Singleton] Evaluated expressions count: 1\n",
+             "Singleton : le compteur est partage entre les acces");
 
     cout << endl << (nbTests - nbEchecs) << "/" << nbTests << " tests réussis" << endl;
     return nbEchecs == 0 ? 0 : 1;
