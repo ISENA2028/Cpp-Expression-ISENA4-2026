@@ -23,6 +23,7 @@ add_library(expression STATIC
     include/operateurs/Multiplication.h src/operateurs/Multiplication.cpp
     include/operateurs/Division.h      src/operateurs/Division.cpp
     include/ExpressionManager.h
+    include/saisie/ParseurNPI.h        src/saisie/ParseurNPI.cpp
 )
 target_include_directories(expression PUBLIC include)
 
@@ -52,3 +53,7 @@ add_test(NAME cas_utilisation COMMAND tests_expression)
 add_executable(tests_integration tests/test_integration.cpp)
 target_link_libraries(tests_integration PRIVATE expression)
 add_test(NAME integration COMMAND tests_integration)
+
+add_executable(tests_parseur_npi tests/test_parseur_npi.cpp)
+target_link_libraries(tests_parseur_npi PRIVATE expression)
+add_test(NAME parseur_npi COMMAND tests_parseur_npi)
